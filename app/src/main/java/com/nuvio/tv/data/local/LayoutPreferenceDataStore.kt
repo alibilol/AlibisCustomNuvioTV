@@ -107,6 +107,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val cardDepthCastEnabledKey = booleanPreferencesKey("card_depth_cast_enabled")
     private val cardDepthTrailersEnabledKey = booleanPreferencesKey("card_depth_trailers_enabled")
     private val blurUnwatchedEpisodesKey = booleanPreferencesKey("blur_unwatched_episodes")
+    private val streamingReleaseDatesKey = booleanPreferencesKey("streaming_release_dates")
     private val detailSeasonPostersEnabledKey = booleanPreferencesKey("detail_season_posters_enabled")
     private val randomEpisodeEnabledKey = booleanPreferencesKey("random_episode_enabled")
     private val startupSplashEnabledKey = booleanPreferencesKey("startup_splash_enabled")
@@ -352,6 +353,11 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     val blurUnwatchedEpisodes: Flow<Boolean> = profileFlow { prefs ->
         prefs[blurUnwatchedEpisodesKey] ?: false
+    }
+
+    /** Correct episode release dates with TVmaze's streaming schedule. */
+    val streamingReleaseDatesEnabled: Flow<Boolean> = profileFlow { prefs ->
+        prefs[streamingReleaseDatesKey] ?: true
     }
 
     val detailSeasonPostersEnabled: Flow<Boolean> = profileFlow { prefs ->
@@ -777,6 +783,12 @@ class LayoutPreferenceDataStore @Inject constructor(
     suspend fun setBlurUnwatchedEpisodes(enabled: Boolean) {
         store().edit { prefs ->
             prefs[blurUnwatchedEpisodesKey] = enabled
+        }
+    }
+
+    suspend fun setStreamingReleaseDatesEnabled(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[streamingReleaseDatesKey] = enabled
         }
     }
 

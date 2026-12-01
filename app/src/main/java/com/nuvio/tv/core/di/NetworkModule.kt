@@ -21,6 +21,7 @@ import com.nuvio.tv.data.remote.api.PremiumizeApi
 import com.nuvio.tv.data.remote.api.RealDebridApi
 import com.nuvio.tv.data.remote.api.SeriesGraphApi
 import com.nuvio.tv.data.remote.api.TmdbApi
+import com.nuvio.tv.data.remote.api.TvMazeApi
 import com.nuvio.tv.data.remote.api.TorboxApi
 import com.nuvio.tv.data.remote.api.UniqueContributionsApi
 import com.nuvio.tv.data.simkl.OkHttpSimklEngine
@@ -324,6 +325,16 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    @Named("tvmaze")
+    fun provideTvMazeRetrofit(okHttpClient: OkHttpClient, moshi: Moshi): Retrofit =
+        Retrofit.Builder()
+            .baseUrl("https://api.tvmaze.com/")
+            .client(okHttpClient)
+            .addConverterFactory(MoshiConverterFactory.create(moshi))
+            .build()
+
+    @Provides
+    @Singleton
     @Named("trakt")
     fun provideTraktRetrofit(
         @Named("trakt") okHttpClient: OkHttpClient,
@@ -398,6 +409,11 @@ object NetworkModule {
     @Singleton
     fun provideTmdbApi(@Named("tmdb") retrofit: Retrofit): TmdbApi =
         retrofit.create(TmdbApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideTvMazeApi(@Named("tvmaze") retrofit: Retrofit): TvMazeApi =
+        retrofit.create(TvMazeApi::class.java)
 
     @Provides
     @Singleton

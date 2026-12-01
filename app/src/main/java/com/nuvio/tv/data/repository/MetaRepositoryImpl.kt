@@ -40,7 +40,8 @@ class MetaRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val api: AddonApi,
     private val addonRepository: AddonRepository,
-    private val serverCatalog: ServerCatalog
+    private val serverCatalog: ServerCatalog,
+    private val tvMazeReleaseDates: TvMazeReleaseDateService
 ) : MetaRepository {
     companion object {
         private const val TAG = "MetaRepository"
@@ -207,7 +208,7 @@ class MetaRepositoryImpl @Inject constructor(
                     val response = api.getMeta(url)
                     if (response.isSuccessful) {
                         val metaDto = response.body()?.meta ?: return@async null
-                        val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
+                        val meta = tvMazeReleaseDates.apply(metaDto.toDomain(context.getString(R.string.episodes_episode)))
                         val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                         val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
                         metaCache[cacheKey] = cached
@@ -345,7 +346,7 @@ class MetaRepositoryImpl @Inject constructor(
                         val metaDto = response.body()?.meta
                         if (metaDto != null) {
                             val episodeLabel = context.getString(R.string.episodes_episode)
-                            val meta = metaDto.toDomain(episodeLabel)
+                            val meta = tvMazeReleaseDates.apply(metaDto.toDomain(episodeLabel))
                             val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                             val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
                             addonMetaCache[cacheKey] = cached
@@ -432,7 +433,7 @@ class MetaRepositoryImpl @Inject constructor(
                             if (response.isSuccessful) {
                                 val metaDto = response.body()?.meta
                                 if (metaDto != null) {
-                                    val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
+                                    val meta = tvMazeReleaseDates.apply(metaDto.toDomain(context.getString(R.string.episodes_episode)))
                                     val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                                     val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
                                     addonMetaCache[cacheKey] = cached
@@ -553,7 +554,7 @@ class MetaRepositoryImpl @Inject constructor(
                     val response = api.getMeta(url)
                     if (response.isSuccessful) {
                         val metaDto = response.body()?.meta ?: return@async null
-                        val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
+                        val meta = tvMazeReleaseDates.apply(metaDto.toDomain(context.getString(R.string.episodes_episode)))
                         val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                         val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
                         primaryAddonMetaCache[cacheKey] = cached

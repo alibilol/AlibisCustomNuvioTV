@@ -50,6 +50,14 @@ internal fun LayoutDetailPageSection(
         checked = uiState.blurUnwatchedEpisodes,
         onToggle = { onEvent(LayoutSettingsEvent.SetBlurUnwatchedEpisodes(!uiState.blurUnwatchedEpisodes)) }
     )
+    SettingsToggleRow(
+        title = stringResource(R.string.layout_streaming_release_dates),
+        subtitle = stringResource(R.string.layout_streaming_release_dates_sub),
+        checked = uiState.streamingReleaseDatesEnabled,
+        onToggle = {
+            onEvent(LayoutSettingsEvent.SetStreamingReleaseDatesEnabled(!uiState.streamingReleaseDatesEnabled))
+        }
+    )
     SettingsActionRow(
         title = stringResource(R.string.layout_episode_ratings),
         subtitle = stringResource(R.string.layout_episode_ratings_sub),

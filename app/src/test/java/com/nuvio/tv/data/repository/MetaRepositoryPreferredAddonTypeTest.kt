@@ -179,6 +179,6 @@ class MetaRepositoryPreferredAddonTypeTest {
         val addonRepository = mockk<AddonRepository>(relaxed = true) {
             every { getInstalledAddons() } returns addonsFlow
         }
-        return MetaRepositoryImpl(context = context, api = api, addonRepository = addonRepository, serverCatalog = mockk(relaxed = true))
+        return MetaRepositoryImpl(context = context, api = api, addonRepository = addonRepository, serverCatalog = mockk(relaxed = true), tvMazeReleaseDates = passthroughTvMazeReleaseDates())
     }
 }
