@@ -1,0 +1,100 @@
+name: Android TV Test Build
+
+# Personal, on-demand Android TV test build (debug APKs, install as "Nuvio Debug" next to the real
+# app). Start it from the Actions tab (Run workflow) and choose the branch. The APKs are published
+# as a pre-release on the repository's Releases page ("Test build: <branch>"), replaced by each new
+# build. Not for upstream.
+#
+# Optional repository secrets:
+#   TEST_SIGNING_KEYSTORE_BASE64  base64 of the test keystore (alias "test", password "testbuild")
+#                                 used to sign earlier test builds, so new builds install over them.
+#                                 Without it each build gets a fresh key and the previous
+#                                 "Nuvio Debug" must be uninstalled first.
+#   LOCAL_PROPERTIES_BASE64       base64 of a local.properties with account settings. Without it the
+#                                 app builds and runs but cannot sign in.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Android TV APKs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Configure signing and account settings
+        env:
+          TEST_SIGNING_KEYSTORE_BASE64: ${{ secrets.TEST_SIGNING_KEYSTORE_BASE64 }}
+          LOCAL_PROPERTIES_BASE64: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
+        run: |
+          set -euo pipefail
+          keystore="${RUNNER_TEMP}/test-signing.jks"
+          if [[ -n "${TEST_SIGNING_KEYSTORE_BASE64}" ]]; then
+            printf '%s' "${TEST_SIGNING_KEYSTORE_BASE64}" | base64 --decode > "${keystore}"
+            echo "Signing with the stored test key."
+          else
+            keytool -genkeypair -keystore "${keystore}" -storepass testbuild -keypass testbuild \
+              -alias test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Nuvio test build"
+            echo "No TEST_SIGNING_KEYSTORE_BASE64 secret: signing with a fresh key."
+          fi
+          {
+            echo "NUVIO_RELEASE_STORE_FILE=${keystore}"
+            echo "NUVIO_RELEASE_KEY_ALIAS=test"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=testbuild"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=testbuild"
+          } >> "$GITHUB_ENV"
+          if [[ -n "${LOCAL_PROPERTIES_BASE64}" ]]; then
+            printf '%s' "${LOCAL_PROPERTIES_BASE64}" | base64 --decode > local.properties
+            sed -i -E '/^[[:space:]]*sdk\.dir[[:space:]]*=/d' local.properties
+          fi
+
+      - name: Build APKs
+        run: ./gradlew :app:assembleFullDebug --stacktrace
+
+      - name: Collect APKs
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          out=app/build/outputs/apk/full/debug
+          cp "$out/app-full-armeabi-v7a-debug.apk" dist/NuvioTV-test-armeabi-v7a.apk
+          cp "$out/app-full-arm64-v8a-debug.apk" dist/NuvioTV-test-arm64-v8a.apk
+          ls -la dist
+
+      - name: Replace the branch's test-build release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag="test-build-${BRANCH//\//-}"
+          gh release delete "$tag" --cleanup-tag --yes 2>/dev/null || true
+          notes=$(printf '%s\n' \
+            "Debug test build of \`$BRANCH\` at ${GITHUB_SHA:0:7}." \
+            "" \
+            "- **armeabi-v7a**: works on practically every Android TV (use this if unsure)." \
+            "- **arm64-v8a**: for newer 64-bit TVs and boxes." \
+            "" \
+            "Installs as **Nuvio Debug**, separate from the real Nuvio app. If Android refuses to install it" \
+            "over an older Nuvio Debug, uninstall Nuvio Debug first.")
+          gh release create "$tag" dist/* \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Test build: $BRANCH" \
+            --notes "$notes"
