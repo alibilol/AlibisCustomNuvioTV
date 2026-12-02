@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Personal builds (-Pnuvio.personalBuild=true) install alongside the official app under this name. -->
+<resources>
+    <string name="app_name">Alibi\'s Nuvio</string>
+</resources>

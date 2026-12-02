@@ -129,6 +129,10 @@ val releaseKeyPasswordValue = env("NUVIO_RELEASE_KEY_PASSWORD")
 val releaseStorePasswordValue = env("NUVIO_RELEASE_STORE_PASSWORD")
     ?: localProperties.getProperty("NUVIO_RELEASE_STORE_PASSWORD", "815787")
 
+// Personal (non-NuvioMedia) release builds: -Pnuvio.personalBuild=true gives release builds their own
+// app ID and name so they install alongside the official app, and turns off the in-app updater.
+val personalBuild = providers.gradleProperty("nuvio.personalBuild").map { it.toBoolean() }.orElse(false).get()
+
 android {
     namespace = "com.nuvio.tv"
     compileSdk = 36
@@ -190,7 +194,7 @@ android {
         create("full") {
             dimension = "distribution"
             buildConfigField("boolean", "FEATURE_PLUGINS_ENABLED", "true")
-            buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "true")
+            buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", (!personalBuild).toString())
             buildConfigField("boolean", "FEATURE_IN_APP_TRAILERS_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_EXTERNAL_TRAILERS_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_EXTERNAL_PLAYBACK_KEEP_ALIVE_ENABLED", "true")
@@ -371,7 +375,16 @@ android {
     }
 }
 
+if (personalBuild) {
+    android.sourceSets.getByName("release").res.srcDir("src/personal/res")
+}
+
 androidComponents {
+    if (personalBuild) {
+        onVariants(selector().withBuildType("release").withFlavor("distribution" to "full")) { variant ->
+            variant.applicationId.set("com.alibisnuvio.tv")
+        }
+    }
     onVariants(selector().withBuildType("debug")) { variant ->
         val isPlaystore = variant.productFlavors.any { it.second == "playstore" }
         variant.applicationId.set(if (isPlaystore) "com.nuvio.appdebug" else "com.nuviodebug.com")
