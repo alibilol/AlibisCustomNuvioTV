@@ -459,7 +459,7 @@ private fun AuthEmailLoginForm(
             value = email,
             onValueChange = { email = it },
             placeholder = stringResource(R.string.auth_email_placeholder),
-            keyboardType = KeyboardType.Email,
+            keyboardType = KeyboardType.Text,
             imeAction = ImeAction.Next,
             modifier = Modifier.focusRequester(initialFocusRequester)
         )

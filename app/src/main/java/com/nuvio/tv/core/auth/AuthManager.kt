@@ -19,6 +19,7 @@ import com.nuvio.tv.data.remote.supabase.TvLoginStartResult
 import com.nuvio.tv.data.repository.AuthDiagnosticReportRepository
 import com.nuvio.tv.domain.model.AuthState
 import com.nuvio.tv.domain.model.ServerConfiguration
+import com.nuvio.tv.domain.model.loginEmailFor
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.Postgrest
@@ -322,7 +323,7 @@ class AuthManager @Inject constructor(
         )
         return try {
             val payload = buildJsonObject {
-                put("email", email)
+                put("email", serverConfiguration.loginEmailFor(email))
                 put("password", password)
             }.toString()
             val body = executeSupabaseJsonRequest(
@@ -353,7 +354,7 @@ class AuthManager @Inject constructor(
         )
         return try {
             val payload = buildJsonObject {
-                put("email", email)
+                put("email", serverConfiguration.loginEmailFor(email))
                 put("password", password)
             }.toString()
             val body = executeSupabaseJsonRequest(

@@ -2354,8 +2354,8 @@
     <string name="auth_signin_tv_disabled">Email/password entry on TV is disabled. Continue with QR sign in.</string>
     <string name="auth_signin_qr_btn">Continue with QR</string>
     <string name="auth_email_hint">Sign in directly with the account on your self-hosted server.</string>
-    <string name="auth_email_instruction">Enter your email and password to continue.</string>
-    <string name="auth_email_placeholder">Email address</string>
+    <string name="auth_email_instruction">Enter your username and password to continue.</string>
+    <string name="auth_email_placeholder">Username</string>
     <string name="auth_password_placeholder">Password</string>
     <string name="auth_email_sign_in">Sign In</string>
     <string name="auth_email_signing_in">Signing in\u2026</string>

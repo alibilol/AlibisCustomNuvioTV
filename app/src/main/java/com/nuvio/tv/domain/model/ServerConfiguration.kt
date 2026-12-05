@@ -26,6 +26,14 @@ data class ServerConfiguration(
         get() = isPublicServerHost(backendUrl)
 }
 
+/** Custom servers accept a plain username: "alibi" signs in as "alibi@<server host>". */
+fun ServerConfiguration.loginEmailFor(input: String): String {
+    val login = input.trim()
+    if (!isCustom || login.isEmpty() || '@' in login) return login
+    val host = backendUrl.toHttpUrlOrNull()?.host?.lowercase()?.takeIf { it.isNotBlank() } ?: return login
+    return "${login.lowercase()}@$host"
+}
+
 internal fun isPublicServerHost(url: String): Boolean {
     val host = url.toHttpUrlOrNull()?.host?.lowercase() ?: return true
     if (host == "localhost" || host.endsWith(".local") || host == "::1") return false
