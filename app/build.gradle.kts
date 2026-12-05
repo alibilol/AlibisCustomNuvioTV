@@ -146,6 +146,12 @@ android {
         versionCode = 1083
         versionName = "1.2.0-beta.4"
 
+        // Personal builds: the one server the app is locked to (blank = not locked, normal server
+        // menu), and that server's home-network address for the home shortcut (HomeServerRoute.kt).
+        buildConfigField("String", "LOCKED_SERVER_URL", buildConfigString(localProperties.getProperty("NUVIO_LOCKED_SERVER_URL", "")))
+        buildConfigField("String", "LOCKED_SERVER_KEY", buildConfigString(localProperties.getProperty("NUVIO_LOCKED_SERVER_KEY", "")))
+        buildConfigField("String", "HOME_SERVER_ADDRESS", buildConfigString(localProperties.getProperty("NUVIO_HOME_SERVER_ADDRESS", "")))
+
         buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
         buildConfigField("String", "INTRODB_API_URL", "\"${localProperties.getProperty("INTRODB_API_URL", "")}\"")
         buildConfigField("String", "TRAILER_API_URL", "\"${localProperties.getProperty("TRAILER_API_URL", "")}\"")

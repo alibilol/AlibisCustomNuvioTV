@@ -4,6 +4,8 @@ import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.auth.TransientAuthRefreshException
 import com.nuvio.tv.core.auth.shouldRetryAuthRefreshResponse
 import com.nuvio.tv.core.network.BackendRateLimitCoordinator
+import com.nuvio.tv.core.network.HomeServerDns
+import com.nuvio.tv.core.network.IPv4FirstDns
 import com.nuvio.tv.core.network.BackendRateLimitPlugin
 import com.nuvio.tv.core.network.RealtimeSocketFactory
 import com.nuvio.tv.core.network.backendRetryDelayMillis
@@ -29,6 +31,7 @@ import io.github.jan.supabase.realtime.websocket.KtorRealtimeWebsocketFactory
 import io.github.jan.supabase.storage.Storage
 import io.github.jan.supabase.storage.storage
 import io.github.jan.supabase.supabaseJson
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.defaultRequest
@@ -64,6 +67,10 @@ object SupabaseModule {
             supabaseUrl = serverConfiguration.backendUrl,
             supabaseKey = serverConfiguration.publishableKey
         ) {
+            // Home shortcut (see HomeServerRoute.kt): at home, connect to the server directly.
+            if (BuildConfig.HOME_SERVER_ADDRESS.isNotBlank()) {
+                httpEngine = OkHttp.create { config { dns(HomeServerDns(IPv4FirstDns())) } }
+            }
             httpConfig {
                 install(BackendRateLimitPlugin) {
                     coordinator = rateLimitCoordinator

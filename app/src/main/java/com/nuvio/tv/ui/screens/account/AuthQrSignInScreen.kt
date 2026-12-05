@@ -67,6 +67,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.data.local.ServerConfigurationStore
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.AuthState
 import com.nuvio.tv.ui.components.BrandWordmark
@@ -227,7 +228,11 @@ fun AuthQrSignInScreen(
             )
         }
 
-        if (BuildConfig.FEATURE_CUSTOM_SERVER_CONNECTIONS_ENABLED) {
+        // Builds locked to one server have no server menu.
+        if (
+            BuildConfig.FEATURE_CUSTOM_SERVER_CONNECTIONS_ENABLED &&
+            ServerConfigurationStore.lockedConfiguration() == null
+        ) {
             ServerOptionsMenuHost(
                 viewModel = hiltViewModel(),
                 modifier = Modifier
