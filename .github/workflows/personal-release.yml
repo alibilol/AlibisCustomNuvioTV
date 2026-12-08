@@ -85,8 +85,8 @@ jobs:
           version="${version:-unknown}"
           out=app/build/outputs/apk/full/release
           mkdir -p dist
-          cp "$out/app-full-armeabi-v7a-release.apk" "dist/AlibisNuvio-TV-${version}-armeabi-v7a.apk"
-          cp "$out/app-full-arm64-v8a-release.apk" "dist/AlibisNuvio-TV-${version}-arm64-v8a.apk"
+          cp "$out/app-full-armeabi-v7a-release.apk" "dist/AlibisNuvio-TV-armeabi-v7a.apk"
+          cp "$out/app-full-arm64-v8a-release.apk" "dist/AlibisNuvio-TV-arm64-v8a.apk"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           ls -la dist
 
