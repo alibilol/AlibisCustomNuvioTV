@@ -118,7 +118,8 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             }
             OkHttpClient.Builder()
                 .dispatcher(imageDispatcher)
-                .dns(IPv4FirstDns())
+                // Images served from MintyMac are fetched directly at home: see HomeServerDns.
+                .dns(com.nuvio.tv.core.network.HomeServerDns(IPv4FirstDns()))
                 .socketFactory(NoDelaySocketFactory)
                 .connectTimeout(4, TimeUnit.SECONDS)
                 .readTimeout(5, TimeUnit.SECONDS)
