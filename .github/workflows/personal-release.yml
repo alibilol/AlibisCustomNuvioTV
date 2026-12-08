@@ -99,16 +99,9 @@ jobs:
         run: |
           set -euo pipefail
           tag="alibis-nuvio-tv-v${VERSION}-${GITHUB_RUN_NUMBER}"
-          notes=$(printf '%s\n' \
-            "Alibi's Nuvio for Android TV ${VERSION}, built from \`$BRANCH\` at ${GITHUB_SHA:0:7}." \
-            "" \
-            "- **armeabi-v7a**: works on practically every Android TV (use this if unsure)." \
-            "- **arm64-v8a**: for newer 64-bit TVs and boxes." \
-            "" \
-            "Installs as **Alibi's Nuvio** alongside the official Nuvio app and updates over earlier Alibi's Nuvio builds.")
           gh release create "$tag" \
             "dist/AlibisNuvio-TV-armeabi-v7a.apk#AlibisNuvio-TV-armeabi-v7a.apk - works on practically every Android TV (use this if unsure)" \
             "dist/AlibisNuvio-TV-arm64-v8a.apk#AlibisNuvio-TV-arm64-v8a.apk - newer 64-bit TVs and boxes" \
             --target "$GITHUB_SHA" \
-            --title "Alibi's Nuvio TV ${VERSION} (build ${GITHUB_RUN_NUMBER}, ${BRANCH})" \
-            --notes "$notes"
+            --title "Alibi's Nuvio for Android TV - version ${VERSION}" \
+            --notes-file .github/release-notes.md
