@@ -21,3 +21,10 @@ Works on Android TV and Google TV: Chromecast with Google TV, Google TV Streamer
 
 - It installs next to the official Nuvio app instead of replacing it.
 - Your library, watch history, addons and settings are kept on Alibi's server and sync to your other devices that use Alibi's Nuvio.
+
+## Download links
+
+These links always download the newest version, so you can bookmark or share them:
+
+- Practically every Android TV: https://github.com/alibilol/AlibisCustomNuvioTV/releases/latest/download/AlibisNuvio-TV-armeabi-v7a.apk
+- Newer 64-bit TVs and boxes: https://github.com/alibilol/AlibisCustomNuvioTV/releases/latest/download/AlibisNuvio-TV-arm64-v8a.apk
