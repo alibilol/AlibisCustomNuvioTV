@@ -11,8 +11,8 @@ Works on Android TV and Google TV: Chromecast with Google TV, Google TV Streamer
 
 1. On your TV, install the free **Downloader** app (by AFTVnews) from the app store.
 2. Allow Downloader to install apps: in the TV's settings, find **Install unknown apps** (on Fire TV: **My Fire TV → Developer options**) and turn it on for Downloader.
-3. Open Downloader and type this address:
-   `https://github.com/alibilol/AlibisCustomNuvioTV/releases/latest/download/AlibisNuvio-TV-armeabi-v7a.apk`
+3. Open Downloader and type this short address (including the `https://`):
+   `https://alibisnuvio.duckdns.org/tv`
 4. Choose **Install**, then open **Alibi's Nuvio** and sign in with the username and password Alibi gave you.
 
 **Updating:** do step 3 again. The address always gets the newest version. You stay signed in and nothing is lost.
